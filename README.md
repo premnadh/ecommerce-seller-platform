@@ -22,6 +22,7 @@ The current implementation is a modular monolith backed by PostgreSQL. The READM
 | Language | Java 21 |
 | Application framework | Spring Boot 4.1.2 |
 | API | Spring MVC / REST |
+| API documentation | OpenAPI 3, springdoc-openapi 3.2.1, Swagger UI |
 | Security | Spring Security, OAuth 2.0 Resource Server, JWT |
 | Persistence | Spring Data JPA / Hibernate |
 | Database | PostgreSQL 17 |
@@ -36,6 +37,17 @@ Redis, Kafka, a React frontend, and asynchronous event-processing infrastructure
 ## API overview
 
 All endpoints are under `/api/v1`. Protected endpoints require a valid bearer access token. Seller-scoped operations use the seller ID in the authenticated JWT; clients do not supply a seller ID to select another tenant.
+
+### OpenAPI and Swagger UI
+
+The API contract is generated from the Spring MVC controllers, request/response DTOs and validation annotations.
+
+When the backend is running locally, open:
+
+- **Swagger UI:** [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+- **OpenAPI JSON:** [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
+
+The documentation endpoints are publicly accessible. Operations that require authentication are marked with the `bearerAuth` JWT security scheme. In Swagger UI, select **Authorize** and paste the access token returned by seller login. Seller registration and login remain public operations.
 
 ### Authentication and seller identity
 
@@ -122,7 +134,13 @@ cp .env.example .env
 
 Set a local PostgreSQL password in `.env`. The example file contains placeholders only; do not commit real credentials.
 
-The backend also requires `JWT_SECRET_BASE64`, a Base64-encoded secret suitable for the application's JWT configuration. Add it to your local `.env`. Keep the secret private and do not reuse a production secret for local development.
+The backend also requires `JWT_SECRET_BASE64`, a Base64-encoded secret suitable for the application's JWT configuration. Generate a local value and append it to `.env`:
+
+```bash
+echo "JWT_SECRET_BASE64=$(openssl rand -base64 32 | tr -d '\\n')" >> .env
+```
+
+Keep the secret private and do not reuse a production secret for local development.
 
 The environment variables used by the backend include:
 
@@ -163,6 +181,8 @@ The backend's actuator health endpoint is available at:
 GET /actuator/health
 ```
 
+Swagger UI is available at `http://localhost:8080/swagger-ui.html`, and the raw OpenAPI document is at `http://localhost:8080/v3/api-docs`.
+
 ## Run tests
 
 From the `backend/` directory:
@@ -187,7 +207,7 @@ Run only the analytics controller tests:
 
 The integration tests use Testcontainers and PostgreSQL 17. Docker must be available when running those tests.
 
-At the time of this README update, the backend suite completed with **145 tests, 0 failures and 0 errors**.
+The application context integration test also checks that the OpenAPI document can be retrieved without authentication and includes the configured JWT bearer scheme.
 
 ## Architecture and engineering considerations
 

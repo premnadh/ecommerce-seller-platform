@@ -6,6 +6,10 @@ import com.premnadh.sellerplatform.product.api.dto.UpdateProductRequest;
 import com.premnadh.sellerplatform.product.api.dto.UpdateProductStatusRequest;
 import com.premnadh.sellerplatform.product.application.ProductService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
@@ -19,6 +23,8 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/products")
+@Tag(name = "Products", description = "Seller-scoped product catalogue operations.")
+@SecurityRequirement(name = "bearerAuth")
 public class ProductController {
 
     private final ProductService productService;
@@ -27,6 +33,7 @@ public class ProductController {
         this.productService = productService;
     }
 
+    @Operation(summary = "Create a product", description = "Creates a product owned by the authenticated seller.")
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(
             @AuthenticationPrincipal Jwt jwt,
@@ -48,6 +55,7 @@ public class ProductController {
                 .body(ProductResponse.from(product));
     }
 
+    @Operation(summary = "List products", description = "Returns the products belonging to the authenticated seller.")
     @GetMapping
     public ResponseEntity<List<ProductResponse>> getProducts(
             @AuthenticationPrincipal Jwt jwt
@@ -63,6 +71,7 @@ public class ProductController {
         return ResponseEntity.ok(products);
     }
 
+    @Operation(summary = "Get a product", description = "Returns a product owned by the authenticated seller.")
     @GetMapping("/{productId}")
     public ResponseEntity<ProductResponse> getProduct(
             @AuthenticationPrincipal Jwt jwt,
@@ -75,6 +84,7 @@ public class ProductController {
         return ResponseEntity.ok(ProductResponse.from(product));
     }
 
+    @Operation(summary = "Update a product", description = "Updates the details of a seller-owned product.")
     @PutMapping("/{productId}")
     public ResponseEntity<ProductResponse> updateProduct(
             @AuthenticationPrincipal Jwt jwt,
@@ -95,6 +105,7 @@ public class ProductController {
         return ResponseEntity.ok(ProductResponse.from(product));
     }
 
+    @Operation(summary = "Update product status", description = "Changes the status of a seller-owned product.")
     @PatchMapping("/{productId}/status")
     public ResponseEntity<ProductResponse> updateProductStatus(
             @AuthenticationPrincipal Jwt jwt,

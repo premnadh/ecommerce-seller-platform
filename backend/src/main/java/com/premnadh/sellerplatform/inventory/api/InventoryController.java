@@ -9,6 +9,10 @@ import com.premnadh.sellerplatform.inventory.api.dto.ReserveStockRequest;
 import com.premnadh.sellerplatform.inventory.application.InventoryMovementQueryService;
 import com.premnadh.sellerplatform.inventory.application.InventoryService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
@@ -22,6 +26,8 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/inventory")
+@Tag(name = "Inventory", description = "Seller-scoped stock, reservation and movement operations.")
+@SecurityRequirement(name = "bearerAuth")
 public class InventoryController {
 
     private final InventoryService inventoryService;
@@ -35,6 +41,7 @@ public class InventoryController {
         this.movementQueryService = movementQueryService;
     }
 
+    @Operation(summary = "Initialise product inventory", description = "Creates an inventory record for a product owned by the authenticated seller.")
     @PostMapping("/{productId}")
     public ResponseEntity<InventoryResponse> initialiseInventory(
             @AuthenticationPrincipal Jwt jwt,
@@ -57,6 +64,7 @@ public class InventoryController {
                 .body(InventoryResponse.from(inventory));
     }
 
+    @Operation(summary = "List seller inventory", description = "Returns all inventory records belonging to the authenticated seller.")
     @GetMapping
     public ResponseEntity<List<InventoryResponse>> getSellerInventory(
             @AuthenticationPrincipal Jwt jwt
@@ -72,6 +80,7 @@ public class InventoryController {
         return ResponseEntity.ok(inventory);
     }
 
+    @Operation(summary = "List low-stock inventory", description = "Returns inventory at or below the seller-defined reorder level.")
     @GetMapping("/low-stock")
     public ResponseEntity<List<InventoryResponse>> getLowStockInventory(
             @AuthenticationPrincipal Jwt jwt
@@ -87,6 +96,7 @@ public class InventoryController {
         return ResponseEntity.ok(inventory);
     }
 
+    @Operation(summary = "Get product inventory", description = "Returns inventory for a product owned by the authenticated seller.")
     @GetMapping("/{productId}")
     public ResponseEntity<InventoryResponse> getInventory(
             @AuthenticationPrincipal Jwt jwt,
@@ -102,6 +112,7 @@ public class InventoryController {
         return ResponseEntity.ok(InventoryResponse.from(inventory));
     }
 
+    @Operation(summary = "Adjust stock", description = "Applies a stock adjustment to a seller-owned product.")
     @PatchMapping("/{productId}/adjustments")
     public ResponseEntity<InventoryResponse> adjustStock(
             @AuthenticationPrincipal Jwt jwt,
@@ -120,6 +131,7 @@ public class InventoryController {
         return ResponseEntity.ok(InventoryResponse.from(inventory));
     }
 
+    @Operation(summary = "Reserve stock", description = "Reserves available stock for an order reference.")
     @PostMapping("/{productId}/reservations")
     public ResponseEntity<InventoryResponse> reserveStock(
             @AuthenticationPrincipal Jwt jwt,
@@ -138,6 +150,7 @@ public class InventoryController {
         return ResponseEntity.ok(InventoryResponse.from(inventory));
     }
 
+    @Operation(summary = "Release reserved stock", description = "Releases previously reserved stock for an order reference.")
     @PostMapping("/{productId}/releases")
     public ResponseEntity<InventoryResponse> releaseStock(
             @AuthenticationPrincipal Jwt jwt,
@@ -156,6 +169,7 @@ public class InventoryController {
         return ResponseEntity.ok(InventoryResponse.from(inventory));
     }
 
+    @Operation(summary = "Get inventory movement history", description = "Returns stock movement history for a seller-owned product.")
     @GetMapping("/{productId}/movements")
     public ResponseEntity<List<InventoryMovementResponse>> getProductMovements(
             @AuthenticationPrincipal Jwt jwt,
