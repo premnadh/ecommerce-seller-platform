@@ -137,7 +137,7 @@ Set a local PostgreSQL password in `.env`. The example file contains placeholder
 The backend also requires `JWT_SECRET_BASE64`, a Base64-encoded secret suitable for the application's JWT configuration. Generate a local value and append it to `.env`:
 
 ```bash
-echo "JWT_SECRET_BASE64=$(openssl rand -base64 32 | tr -d '\\n')" >> .env
+echo "JWT_SECRET_BASE64=$(openssl rand -base64 32 | tr -d '\n')" >> .env
 ```
 
 Keep the secret private and do not reuse a production secret for local development.
